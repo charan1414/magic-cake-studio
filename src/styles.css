@@ -210,6 +210,24 @@
   }
 }
 
+.google-auth-button {
+  gap: 10px;
+  padding-inline: 12px;
+  border: 1px solid #8E918F;
+  background-color: #131314;
+  color: #E3E3E3;
+  font-family: "Google Sans", var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.google-auth-button:hover {
+  border-color: #8E918F;
+  background-color: #131314;
+  color: #E3E3E3;
+}
+
 @utility shadow-luxe {
   box-shadow:
     0 30px 80px -30px oklch(0 0 0 / 0.7),
