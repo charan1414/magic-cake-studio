@@ -21,13 +21,14 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const [mode, setMode] = useState<"sign-in" | "sign-up" | "forgot-password">("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [otpStep, setOtpStep] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [code, setCode] = useState("");
   const user = useAuth((s) => s.user);
   const navigate = useNavigate();
@@ -40,6 +41,15 @@ function AuthPage() {
     e.preventDefault();
     setLoading(true);
     try {
+      if (mode === "forgot-password") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        setResetSent(true);
+        return;
+      }
+
       if (mode === "sign-up") {
         const { error } = await supabase.auth.signUp({
           email, password,
@@ -127,12 +137,20 @@ function AuthPage() {
       {/* Form */}
       <div className="flex items-center justify-center px-6 py-16 md:px-12">
         <div className="w-full max-w-md">
-          <div className="mb-8 flex gap-1 rounded-full border border-border p-1">
-            <button onClick={() => setMode("sign-in")} className={`flex-1 rounded-full py-2.5 text-sm font-medium transition-all ${mode === "sign-in" ? "bg-primary text-primary-foreground" : "text-cream/70"}`}>Sign in</button>
-            <button onClick={() => setMode("sign-up")} className={`flex-1 rounded-full py-2.5 text-sm font-medium transition-all ${mode === "sign-up" ? "bg-primary text-primary-foreground" : "text-cream/70"}`}>Create account</button>
-          </div>
+          {mode === "forgot-password" ? (
+            <div className="mb-8">
+              <p className="eyebrow">Account recovery</p>
+              <h2 className="mt-2 font-display text-3xl text-cream">Reset your password</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Enter the email address on your account and we’ll send a secure reset link.</p>
+            </div>
+          ) : (
+            <div className="mb-8 flex gap-1 rounded-full border border-border p-1">
+              <button onClick={() => { setMode("sign-in"); setResetSent(false); }} className={`flex-1 rounded-full py-2.5 text-sm font-medium transition-all ${mode === "sign-in" ? "bg-primary text-primary-foreground" : "text-cream/70"}`}>Sign in</button>
+              <button onClick={() => { setMode("sign-up"); setResetSent(false); }} className={`flex-1 rounded-full py-2.5 text-sm font-medium transition-all ${mode === "sign-up" ? "bg-primary text-primary-foreground" : "text-cream/70"}`}>Create account</button>
+            </div>
+          )}
 
-          {!otpStep && (
+          {!otpStep && mode !== "forgot-password" && (
             <div className="mb-6 space-y-5">
               <Button
                 type="button"
@@ -158,7 +176,35 @@ function AuthPage() {
             </div>
           )}
 
-          {otpStep ? (
+          {mode === "forgot-password" ? (
+            resetSent ? (
+              <div className="rounded-2xl border border-primary/25 bg-primary/5 p-5 text-center">
+                <p className="font-display text-2xl text-cream">Check your inbox</p>
+                <p className="mt-2 text-sm text-muted-foreground">If an account matches that email, password reset instructions will arrive shortly.</p>
+                <button
+                  type="button"
+                  onClick={() => { setMode("sign-in"); setResetSent(false); }}
+                  className="btn-outline-gold btn-outline-gold-hover mt-5 w-full rounded-full py-3 text-sm font-semibold"
+                >
+                  Back to sign in
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="space-y-4">
+                <Field label="Email" type="email" value={email} onChange={setEmail} required icon={<Mail className="h-4 w-4" />} />
+                <button type="submit" disabled={loading} className="btn-gold btn-gold-hover w-full rounded-full py-3 text-sm font-semibold disabled:opacity-60">
+                  {loading ? "Please wait…" : "Send reset link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("sign-in")}
+                  className="w-full py-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+                >
+                  Back to sign in
+                </button>
+              </form>
+            )
+          ) : otpStep ? (
             <form onSubmit={verifyCode} className="space-y-4">
               <p className="text-xs text-muted-foreground">Enter the code we emailed to <span className="text-cream">{email}</span>.</p>
               <Field label="Login code" value={code} onChange={setCode} required minLength={6} />
@@ -180,6 +226,17 @@ function AuthPage() {
             )}
             <Field label="Email" type="email" value={email} onChange={setEmail} required icon={<Mail className="h-4 w-4" />} />
             <Field label="Password" type="password" value={password} onChange={setPassword} required minLength={6} />
+            {mode === "sign-in" && (
+              <div className="-mt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => { setResetSent(false); setMode("forgot-password"); }}
+                  className="text-xs text-primary transition-colors hover:text-cream"
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
             <button type="submit" disabled={loading} className="btn-gold btn-gold-hover w-full rounded-full py-3 text-sm font-semibold disabled:opacity-60">
               {loading ? "Please wait…" : mode === "sign-in" ? "Sign in" : "Create account"}
             </button>

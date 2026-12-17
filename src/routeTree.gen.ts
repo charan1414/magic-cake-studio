@@ -22,6 +22,7 @@ import { Route as MilkshakesRouteImport } from './routes/milkshakes'
 import { Route as NoMaidaNoSugarRouteImport } from './routes/no-maida-no-sugar'
 import { Route as OurKitchenRouteImport } from './routes/our-kitchen'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServiceabilityRouteImport } from './routes/serviceability'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -101,6 +102,11 @@ const OurKitchenRoute = OurKitchenRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServiceabilityRoute = ServiceabilityRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/no-maida-no-sugar': typeof NoMaidaNoSugarRoute
   '/our-kitchen': typeof OurKitchenRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/serviceability': typeof ServiceabilityRoute
   '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/no-maida-no-sugar': typeof NoMaidaNoSugarRoute
   '/our-kitchen': typeof OurKitchenRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/serviceability': typeof ServiceabilityRoute
   '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/no-maida-no-sugar': typeof NoMaidaNoSugarRoute
   '/our-kitchen': typeof OurKitchenRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/serviceability': typeof ServiceabilityRoute
   '/terms': typeof TermsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/no-maida-no-sugar'
     | '/our-kitchen'
     | '/privacy'
+    | '/reset-password'
     | '/serviceability'
     | '/terms'
     | '/account'
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/no-maida-no-sugar'
     | '/our-kitchen'
     | '/privacy'
+    | '/reset-password'
     | '/serviceability'
     | '/terms'
     | '/account'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/no-maida-no-sugar'
     | '/our-kitchen'
     | '/privacy'
+    | '/reset-password'
     | '/serviceability'
     | '/terms'
     | '/_authenticated/account'
@@ -394,6 +406,7 @@ export interface RootRouteChildren {
   NoMaidaNoSugarRoute: typeof NoMaidaNoSugarRoute
   OurKitchenRoute: typeof OurKitchenRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ServiceabilityRoute: typeof ServiceabilityRoute
   TermsRoute: typeof TermsRoute
   ProductSlugRoute: typeof ProductSlugRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/serviceability': {
@@ -663,6 +683,7 @@ const rootRouteChildren: RootRouteChildren = {
   NoMaidaNoSugarRoute: NoMaidaNoSugarRoute,
   OurKitchenRoute: OurKitchenRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ServiceabilityRoute: ServiceabilityRoute,
   TermsRoute: TermsRoute,
   ProductSlugRoute: ProductSlugRoute,
